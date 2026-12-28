@@ -1,0 +1,32 @@
+V14.8.2 - LOCAL DATABASE CONFIGURATION REMOVED
+
+WHAT WAS REMOVED
+1. HybridSetup.aspx / HybridSetup.aspx.cs: the "Local SQL Server (client SSMS server)" option, including
+   - the Windows Authentication (Integrated Security) path,
+   - the "Create the database if it does not exist" option and its CREATE DATABASE helper,
+   - the local-only Encrypt / connect-timeout handling and the default local database name.
+2. Database.config.template: the Local SQL Server connection-string examples. It now lists Cloud A and Cloud B only.
+3. VERSION_13.4_ThreeDatabaseConfigs.txt (release note whose subject was the three-configuration setup).
+4. Database.config (machine-encrypted, from the V14.8.1 zip): no longer shipped, as the install notes always said.
+5. VERSION_14.7 note: the line saying the local path "remains fully supported" is now marked historical.
+
+WHAT IS LEFT
+- HybridSetup.aspx offers two configurations: Cloud A (somee.com) and Cloud B (bsite.net). SQL login only; the password is typed on
+  the page. Test Connection and Apply / Save stay two separate steps. Saved encrypted (DPAPI LocalMachine) as before.
+- Setup.aspx (schema + first administrator), Database Manager, Backup/Restore, Db.cs and SecureConfig.cs are unchanged. They are
+  connection-agnostic and never contained a local-database setup of their own.
+- Backup/restore help text that mentions SSMS, and the "spare local database" hint inside the exported restore script, describe how
+  to restore a dump. They are not application configuration and were left alone.
+
+UPGRADE NOTES
+- No schema or data change. No change to payroll, Auth or any other module.
+- A server whose Database.config already holds a local / Windows-authentication connection string keeps working: the app still reads
+  whatever connection string is saved. The setup page just no longer offers to create one. HybridSetup shows such a connection as
+  "Other SQL Server". To move it to a cloud database, use HybridSetup (Cloud A or B) and Apply.
+- The offline Super User reset tool (Offline_Tools) takes any connection string you give it; it is not part of the web setup and
+  was not changed.
+
+TEST STATUS
+- Not compiled or run in the build environment (no .NET compiler). Static checks only: every control removed from the .aspx is
+  removed from the code-behind, and no references to the removed controls or methods remain.
+- Build and smoke-test HybridSetup.aspx (switch Cloud A / Cloud B, Test, Apply) on a staging copy before production.

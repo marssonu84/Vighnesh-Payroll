@@ -1,0 +1,28 @@
+VIGHNESH PAYROLL V14.1 - SUPER ADMIN SECURITY REPAIR
+
+Changes:
+1. Added Auth.RequireSuperUser(), a centralized authorization gate that permits
+   only authenticated Super Users (IsAdmin=true) and explicitly denies Entity Admins.
+2. Restricted LicenseAdmin.aspx and its install handler to the strict Super User gate.
+3. Updated TwoStepSetup.aspx.cs to use the same strict Super User gate.
+4. Preserved the existing database configuration, credentials, employee/payroll data,
+   tenant schema, and all other package files.
+
+Validation performed:
+- ZIP integrity and extraction.
+- Source-level checks that the strict gate exists and is used by LicenseAdmin and
+  TwoStepSetup.
+- XML parsing of Web.config.
+- Static scan of global administration page guards.
+
+Not performed:
+- Live SQL Server connection or data mutation tests.
+- IIS/ASP.NET compilation or deployed website login tests.
+- Actual Super User / Entity Admin credential testing.
+
+Deployment:
+- Back up the live site and SQL Server databases first.
+- Upload the contents of Payroll_V14 over the existing application.
+- Do not overwrite Database.config with a template.
+- Test Super User login, Entity Admin denial on LicenseAdmin.aspx and TwoStepSetup.aspx,
+  entity approval/suspension, backup, and database connectivity before production use.
